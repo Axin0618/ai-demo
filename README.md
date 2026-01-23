@@ -92,3 +92,6 @@ GET /api/weather/natural-language?query=北京今天天气怎么样？
 - 添加更多天气相关功能（预报、空气质量等）
 - 增加语音交互功能
 - 添加国际化支持
+
+## showcase
+![img.png](img.png)
