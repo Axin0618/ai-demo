@@ -1,6 +1,6 @@
-# Spring AI 天气查询 Demo
+# Spring AI 天气查询及聊天助手 Demo
 
-这个项目演示了如何使用Spring AI框架构建一个智能天气查询系统。
+这个项目演示了如何使用Spring AI框架构建一个智能天气查询系统和聊天助手。
 
 ## 功能特性
 
@@ -8,6 +8,9 @@
 - 自然语言天气查询（AI解析）
 - AI生成的天气描述
 - 友好的Web界面
+- 具备记忆功能的AI聊天助手
+- 流式响应显示
+- 会话记忆管理
 
 ## 技术栈
 
@@ -15,6 +18,8 @@
 - Spring AI 1.1.2
 - Ollama (本地运行的AI模型)
 - Thymeleaf 模板引擎
+- Server-Sent Events (SSE) 实现实时流式响应
+- Reactor 用于响应式编程
 
 ## 环境要求
 
@@ -45,8 +50,11 @@
 
 ### 访问应用
 - Web界面: http://localhost:8080/
+- 天气查询页面: http://localhost:8080/weather
+- 聊天助手页面: http://localhost:8080/chat
 - 直接API: GET `/api/weather/direct?city={city}`
 - 自然语言API: GET `/api/weather/natural-language?query={query}`
+- 聊天API: GET `/api/chat/conversation?query={query}&sessionId={sessionId}`
 
 ## API 接口
 
@@ -60,38 +68,39 @@ GET /api/weather/direct?city=北京
 GET /api/weather/natural-language?query=北京今天天气怎么样？
 ```
 
+### 3. 聊天助手接口（支持流式响应）
+```
+GET /api/chat/conversation?query=你好&sessionId=session123
+```
+
 ## 代码结构
 
 - `WeatherController.java`: 提供REST API接口
+- `ChatController.java`: 提供聊天助手API接口，支持流式响应和会话记忆
 - `WebController.java`: 提供Web页面路由
 - `WeatherQueryTool.java`: AI工具类，处理自然语言查询
 - `WeatherService.java`: 天气服务接口
-- `AiEnhancedWeatherServiceImpl.java`: AI增强的天气服务实现
+- `OllamaWeatherServiceImpl.java`: Ollama天气服务实现
+- `AiConfig.java`: AI配置类，包含聊天记忆配置
+- `chat.html`: 聊天助手前端页面
+- `weather.html`: 天气查询前端页面
 
-## 实现原理
+## 会话记忆功能
 
-1. 用户通过自然语言提问天气（例如："北京今天天气怎么样？"）
-2. AI模型解析用户意图并提取城市名称
-3. 调用天气服务获取天气信息（通过AI生成）
-4. AI模型生成友好的回复
+项目集成了会话记忆功能，使用 `MessageWindowChatMemory` 限制最多保存10条历史消息。聊天助手能够记住之前的对话内容，提供更加连贯和上下文相关的响应。
 
-## AI增强功能
+## 流式响应
 
-本项目的关键特性是使用AI模型来生成逼真的天气信息，而不是使用静态的模拟数据。AI会根据城市名称生成合理的天气报告，包括温度、湿度、风速等信息。
+聊天助手使用 Server-Sent Events (SSE) 技术实现实时流式响应，用户可以看到AI逐步生成回复的过程。
 
-## 注意事项
+## Showcase
 
-- 推荐使用Ollama本地运行的模型，无需API密钥
-- 项目需要 Java 17 或更高版本运行
-- 当前实现使用AI生成天气信息，真实场景下可替换为实际天气API
-- 在生产环境中应妥善保管API密钥（如果使用云端服务）
-
-## 扩展建议
-
-- 集成真实天气API（如OpenWeatherMap、天气网等），保留AI增强功能
-- 添加更多天气相关功能（预报、空气质量等）
-- 增加语音交互功能
-- 添加国际化支持
+![img.png](img.png)
 
 ## showcase
-![img.png](img.png)
+天气查询
+http://localhost:8080/weather
+![img.png](weather_img.png)
+对话助手
+http://localhost:8080/chat
+![img_1.png](chat_img.png)
